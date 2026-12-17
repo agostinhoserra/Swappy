@@ -1,5 +1,5 @@
-const CACHE = 'swappy-appshell-v3.1-20261217';
-const APP_SHELL = ['./index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'swappy-appshell-v3.2-20261217';
+const APP_SHELL = ['./index.html', './levels.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
