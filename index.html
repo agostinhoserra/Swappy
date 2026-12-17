@@ -180,6 +180,8 @@ body{background:radial-gradient(circle at 8% 0%,rgba(246,215,196,.42),transparen
 .logo i{color:#d58e77;font-style:normal}
 .game{isolation:isolate}
 .mission-near{box-shadow:0 12px 30px rgba(109,158,130,.13),inset 0 0 0 1px rgba(109,158,130,.25)!important}
+.mission.progressed{animation:mission-progress .42s cubic-bezier(.2,.9,.28,1.2)}
+@keyframes mission-progress{0%{transform:scale(1)}45%{transform:scale(1.025);box-shadow:0 0 0 5px rgba(111,159,130,.16),0 16px 32px rgba(48,79,59,.13)}100%{transform:scale(1)}}
 .moves-low{color:#c77464!important;animation:moves-breathe 1.35s ease-in-out infinite}
 @keyframes moves-breathe{50%{opacity:.55;transform:scale(1.07)}}
 .win-confetti{position:fixed;display:block;width:8px;height:13px;border-radius:2px;z-index:42;pointer-events:none;animation:confetti-fall 2s cubic-bezier(.15,.55,.3,1) forwards;box-shadow:0 2px 6px rgba(0,0,0,.1)}
@@ -299,34 +301,23 @@ body{background:radial-gradient(circle at 8% 0%,rgba(246,215,196,.42),transparen
 @media(max-width:350px){.audio-panel{right:13px}}
 </style>
 </head>
-<body><main class="app"><header class="top"><div class="logo" aria-label="Swappy"><span class="logo-s">s</span><span class="logo-w">w</span><span class="logo-a">a</span><span class="logo-p1">p</span><span class="logo-p2">p</span><span class="logo-y">y</span><span class="logo-dot" aria-hidden="true">.</span><span class="logo-spark" aria-hidden="true">✦</span></div><div class="toptools"><button class="iconbtn mapbtn" id="openMap" aria-label="Abrir mapa de níveis">▦ Níveis</button><button class="iconbtn" id="sound" aria-label="Abrir definições de som" aria-haspopup="true" aria-expanded="false" aria-controls="audioPanel" title="Som">♪</button></div><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Definições de som"><div class="audio-panel-head"><strong>Som do jogo</strong><button type="button" class="audio-close" id="closeAudio" aria-label="Fechar definições de som">×</button></div><div class="volume-row"><label for="volume">Volume</label><output for="volume" id="volumeValue">85%</output></div><input id="volume" aria-label="Volume dos efeitos sonoros" type="range" min="0" max="100" value="85" step="5"><button type="button" class="audio-toggle" id="toggleAudio">Ativar som</button></div></header>
+<body><main class="app"><header class="top"><div class="logo" aria-label="Swappy"><span class="logo-s">s</span><span class="logo-w">w</span><span class="logo-a">a</span><span class="logo-p1">p</span><span class="logo-p2">p</span><span class="logo-y">y</span><span class="logo-dot" aria-hidden="true">.</span><span class="logo-spark" aria-hidden="true">✦</span></div><div class="toptools"><button class="iconbtn mapbtn" id="openMap" aria-label="Abrir mapa de níveis">▦ Níveis</button><button class="iconbtn" id="sound" aria-label="Abrir definições de som" aria-haspopup="true" aria-expanded="false" aria-controls="audioPanel" title="Som">♪</button></div><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Definições de som"><div class="audio-panel-head"><strong>Som do jogo</strong><button type="button" class="audio-close" id="closeAudio" aria-label="Fechar definições de som">×</button></div><div class="volume-row"><label for="volume">Volume</label><output for="volume" id="volumeValue">100%</output></div><input id="volume" aria-label="Volume dos efeitos sonoros" type="range" min="0" max="100" value="100" step="5"><button type="button" class="audio-toggle" id="toggleAudio">Ativar som</button></div></header>
 <div class="level-strip"><span class="kicker" id="level">NÍVEL / 01</span><span class="tiny-ornament" aria-hidden="true">● ◇ ▲</span></div>
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = explosão · junta 2 especiais para um superpoder</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.1</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = explosão · junta 2 especiais para um superpoder</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.2</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Mapa de níveis"><header class="map-head"><div><div class="kicker">O TEU PERCURSO</div><h2>Escolhe um nível.</h2><p>Os níveis concluídos podem ser repetidos.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar mapa">×</button></header><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
+<script src="./levels.js"></script>
 <script>
 (()=>{'use strict';
 const W=8,H=8,COUNT=W*H;
-const LEVELS=[
- {name:'Primeiras formas',kind:'score',goal:1000,moves:20},
- {name:'Coleção coral',kind:'collect',colour:0,amount:18,moves:23,goal:1100},
- {name:'Degelo',kind:'ice',amount:8,moves:24,goal:1300},
- {name:'Azul em foco',kind:'collect',colour:3,amount:24,moves:24,goal:1700},
- {name:'Ritmo',kind:'score',goal:2600,moves:26},
- {name:'Gelo duplo',kind:'ice',amount:12,moves:29,goal:1900,layers:2},
- {name:'Verde em foco',kind:'collect',colour:2,amount:30,moves:28,goal:2500},
- {name:'Forma final',kind:'score',goal:4400,moves:28},
- {name:'Equilíbrio',kind:'collect',colour:4,amount:32,moves:29,goal:2800},
- {name:'Cristais',kind:'ice',amount:14,moves:31,goal:2300,layers:2},
- {name:'Energia',kind:'score',goal:5200,moves:30},
- {name:'Horizonte',kind:'collect',colour:1,amount:40,moves:32,goal:3300}
-];
+const LEVELS=window.SWAPPY_LEVELS;
+if(!Array.isArray(LEVELS)||!LEVELS.length)throw new Error('Não foi possível carregar os níveis.');
 // Manter as chaves FORMA anteriores preserva o progresso em atualizacoes no mesmo dominio.
 const STORAGE='forma-match-v7', SNAPSHOT='forma-match-v7-current', STARS='forma-match-v7-stars';
-let level=0,unlocked=0,GOAL=1000,MAX=20,tiles=[],specials=[],ice=[],collected=0,broken=0,score=0,moves=20,selected=-1,busy=false,ended=false,muted=true,audio,gesture=null,best=0,stars=Array(LEVELS.length).fill(0);
+let level=0,unlocked=0,GOAL=1000,MAX=20,tiles=[],specials=[],ice=[],collected=0,broken=0,specialsMade=0,score=0,moves=20,selected=-1,busy=false,ended=false,muted=false,audio,gesture=null,best=0,stars=Array(LEVELS.length).fill(0),lastMissionValue=0;
 try{
  const old=JSON.parse(localStorage.getItem('forma-match-v2')||'{}');
  const saved=JSON.parse(localStorage.getItem(STORAGE)||localStorage.getItem('forma-match-v4')||'null');
@@ -361,34 +352,34 @@ function matches(b){return [...new Set(groups(b).flatMap(g=>g.cells))]}
 function possibleMove(b){for(let i=0;i<COUNT;i++){for(const j of [i+1,i+W]){if(j>=COUNT||!isAdj(i,j))continue;[b[i],b[j]]=[b[j],b[i]];const ok=matches(b).length>0;[b[i],b[j]]=[b[j],b[i]];if(ok)return [i,j]}}return null}
 function makeBoard(){let b,attempt=0;do{b=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const options=[0,1,2,3,4].filter(k=>!(x>=2&&b[y*W+x-1]===k&&b[y*W+x-2]===k)&&!(y>=2&&b[(y-1)*W+x]===k&&b[(y-2)*W+x]===k));b.push(options[Math.floor(Math.random()*options.length)])}}while(!possibleMove(b)&&++attempt<200);return b}
 function store(){try{localStorage.setItem(STORAGE,JSON.stringify({level,unlocked,best}));localStorage.setItem(STARS,JSON.stringify(stars))}catch(e){}}
-function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:7,level,score,moves,collected,broken,tiles,specials,ice}))}catch(e){}}
+function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:8,level,score,moves,collected,broken,specialsMade,tiles,specials,ice}))}catch(e){}}
 function restoreGame(){try{
  const s=JSON.parse(localStorage.getItem(SNAPSHOT)||localStorage.getItem('forma-match-v6-current')||'null');
- if(!s||![6,7].includes(s.version)||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<5)||!s.ice.every(v=>Number.isInteger(v)&&v>=0&&v<=2)||!s.specials.every(v=>v===null||['row','col','burst'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
- level=s.level;GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=Math.max(0,s.score);moves=s.moves;collected=Math.max(0,Number(s.collected)||0);broken=Math.max(0,Number(s.broken)||0);tiles=s.tiles;specials=s.specials;ice=s.ice;selected=-1;ended=false;busy=false;render();announce('Partida recuperada. Boa sorte!');return true;
+ if(!s||s.version!==8||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<5)||!s.ice.every(v=>Number.isInteger(v)&&v<=2)||!s.specials.every(v=>v===null||['row','col','burst'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
+ level=s.level;GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=Math.max(0,s.score);moves=s.moves;collected=Math.max(0,Number(s.collected)||0);broken=Math.max(0,Number(s.broken)||0);specialsMade=Math.max(0,Number(s.specialsMade)||0);tiles=s.tiles;specials=s.specials;ice=s.ice;selected=-1;ended=false;busy=false;render();announce('Partida recuperada. Boa sorte!');return true;
  }catch(e){return false}}
 function mission(){return LEVELS[level]}
-function missionDone(){const l=mission();return l.kind==='score'?score>=l.goal:l.kind==='collect'?collected>=l.amount:broken>=l.amount}
-function missionProgress(){const l=mission();return l.kind==='score'?[Math.min(score,l.goal),l.goal]:l.kind==='collect'?[Math.min(collected,l.amount),l.amount]:[Math.min(broken,l.amount),l.amount]}
-function missionTitle(){const l=mission();return l.kind==='score'?'Atinge '+l.goal.toLocaleString('pt-PT')+' pontos':l.kind==='collect'?'Recolhe '+l.amount+' formas '+(['coral','amarelas','verdes','azuis','lilases'][l.colour]):l.layers===2?'Quebra '+l.amount+' gelos de duas camadas':'Quebra '+l.amount+' blocos de gelo'}
+function missionDone(){const l=mission();return l.kind==='score'?score>=l.goal:l.kind==='collect'?collected>=l.amount:l.kind==='ice'?broken>=l.amount:specialsMade>=l.amount}
+function missionProgress(){const l=mission();return l.kind==='score'?[Math.min(score,l.goal),l.goal]:l.kind==='collect'?[Math.min(collected,l.amount),l.amount]:l.kind==='ice'?[Math.min(broken,l.amount),l.amount]:[Math.min(specialsMade,l.amount),l.amount]}
+function missionTitle(){const l=mission();return l.kind==='score'?'Atinge '+l.goal.toLocaleString('pt-PT')+' pontos':l.kind==='collect'?'Recolhe '+l.amount+' formas '+(['coral','amarelas','verdes','azuis','lilases'][l.colour]):l.kind==='special'?'Cria '+l.amount+' peças especiais':l.layers===2?'Quebra '+l.amount+' gelos de duas camadas':'Quebra '+l.amount+' blocos de gelo'}
 function makeIce(){ice=Array(COUNT).fill(0);const l=mission();if(l.kind!=='ice')return;const indexes=Array.from({length:COUNT},(_,i)=>i);for(let i=indexes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indexes[i],indexes[j]]=[indexes[j],indexes[i]]}indexes.slice(0,l.amount).forEach(i=>ice[i]=l.layers||1)}
 function showMap(){if(busy)return;const map=document.querySelector('#mapGrid');map.innerHTML='';LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.className='map-level'+(i===level?' current':'');b.disabled=i>unlocked;b.innerHTML=`<span class="number">${String(i+1).padStart(2,'0')}</span><span class="name">${l.name}</span><span class="stars">${stars[i] ? '★'.repeat(stars[i])+'☆'.repeat(3-stars[i]) : '☆☆☆'}</span><span class="status">${i>unlocked?'Bloqueado':i===level?'Em jogo':i<unlocked?'Desbloqueado':'Disponível'}</span>`;b.addEventListener('click',()=>{level=i;store();document.querySelector('#mapOverlay').classList.remove('active');reset()});map.append(b)});document.querySelector('#mapOverlay').classList.add('active')}
 
-function render(pop=[],newCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells);for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress();document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);document.querySelector('.mission').classList.toggle('mission-near',done/total>=.8&&done<total)}
+function render(pop=[],newCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells);for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);missionCard.classList.toggle('mission-near',done/total>=.8&&done<total);if(done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
 function announce(t){message.textContent=t}
 // Swappy · sintetizador sonoro com ganho global e compressor para evitar distorção.
-let soundCtx=null,masterGain=null,soundCompressor=null,volumeLevel=85;
-function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:Math.pow(volumeLevel/85,1.35)*2.3;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.018)}}
+let soundCtx=null,masterGain=null,soundCompressor=null,volumeLevel=100;
+function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:.12+Math.pow(volumeLevel/100,1.55)*1.6;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.018)}}
 function initAudio(){if(muted)return null;try{
  if(!soundCtx){
   soundCtx=new (window.AudioContext||window.webkitAudioContext)();
   masterGain=soundCtx.createGain();
   soundCompressor=soundCtx.createDynamicsCompressor();
-  soundCompressor.threshold.value=-17;
-  soundCompressor.knee.value=12;
-  soundCompressor.ratio.value=5;
-  soundCompressor.attack.value=.005;
-  soundCompressor.release.value=.13;
+  soundCompressor.threshold.value=-10;
+  soundCompressor.knee.value=10;
+  soundCompressor.ratio.value=8;
+  soundCompressor.attack.value=.003;
+  soundCompressor.release.value=.16;
   masterGain.connect(soundCompressor);soundCompressor.connect(soundCtx.destination);
  }
  updateGain();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});return soundCtx
@@ -399,7 +390,8 @@ function tone(freq=440,delay=0,duration=.16,volume=.05,type='sine',sweep=1){
   const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
   osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*sweep),t+duration);
   filter.type='lowpass';filter.frequency.value=3000;
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume),t+.016);
+  const peak=Math.min(.28,Math.max(.001,volume*4.5));
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+.016);
   gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   osc.connect(filter);filter.connect(gain);gain.connect(masterGain);osc.start(t);osc.stop(t+duration+.018)
  }catch(_){ }
@@ -560,7 +552,7 @@ async function swap(a,b){
      if(ice[n]>0){ice[n]--;if(ice[n]===0)broken++}
      tiles[n]=null;specials[n]=null;
    }
-   for(const [n,type] of rewards){specials[n]=type}
+   for(const [n,type] of rewards){specials[n]=type}specialsMade+=rewards.size;
    score+=result.removed.length*20*chain+result.activated*60+(first&&doublePower?240:0);
    if(score>best){best=score;store()}
    const newer=dropAndFill();render([],newer);if(rewards.size){pulseRewards(rewards.keys());playEffect('reward');}await sleep(270);
@@ -575,7 +567,7 @@ function choose(i){if(busy||ended)return;if(selected<0){selected=i;render();play
 grid.addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell)return;gesture={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId}});
 grid.addEventListener('pointerup',e=>{if(!gesture)return;const g=gesture;gesture=null;if(g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.max(Math.abs(dx),Math.abs(dy))>20){const x=g.i%W,y=Math.floor(g.i/W);let nx=x,ny=y;if(Math.abs(dx)>Math.abs(dy))nx+=Math.sign(dx);else ny+=Math.sign(dy);if(nx>=0&&nx<W&&ny>=0&&ny<H)swap(g.i,ny*W+nx);else announce('Arrasta para uma peça vizinha.')}else choose(g.i)});
 grid.addEventListener('pointercancel',()=>gesture=null);grid.addEventListener('contextmenu',e=>e.preventDefault());
-function reset(){GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=0;moves=MAX;collected=0;broken=0;selected=-1;busy=false;ended=false;tiles=makeBoard();specials=Array(COUNT).fill(null);makeIce();overlay.classList.remove('active');announce('Boa sorte!');render();saveSnapshot()}
+function reset(){GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=0;moves=MAX;collected=0;broken=0;specialsMade=0;lastMissionValue=0;selected=-1;busy=false;ended=false;tiles=makeBoard();specials=Array(COUNT).fill(null);makeIce();overlay.classList.remove('active');announce('Boa sorte!');render();saveSnapshot()}
 document.querySelector('#new').addEventListener('click',()=>{if(busy)return;reset()});
 document.querySelector('#again').addEventListener('click',()=>{if(document.querySelector('#again').dataset.win==='1'){level=(level+1)%LEVELS.length;store()}reset()});
 document.querySelector('#openMap').addEventListener('click',showMap);
@@ -594,7 +586,7 @@ volumeInput.addEventListener('input',e=>{volumeLevel=Math.min(100,Math.max(0,Num
 volumeInput.addEventListener('change',()=>{if(!muted){initAudio();playEffect('pick')}});
 document.addEventListener('pointerdown',e=>{if(!audioPanel.hidden&&!audioPanel.contains(e.target)&&!soundButton.contains(e.target))setAudioPanel(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setAudioPanel(false)});
-try{muted=localStorage.getItem('forma-sound-on')!=='1';const stored=localStorage.getItem('forma-sound-volume');if(stored!==null)volumeLevel=Math.min(100,Math.max(0,Number(stored)||0))}catch(_){muted=true}
+try{muted=localStorage.getItem('forma-sound-on')==='0';const stored=localStorage.getItem('forma-sound-volume');if(stored!==null)volumeLevel=Math.min(100,Math.max(0,Number(stored)||0))}catch(_){muted=false}
 updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
 })();
 </script></body></html>
