@@ -93,6 +93,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;ba
 .cell.special[data-special="wave"]::before{content:'≋';font-size:clamp(18px,5vw,25px);font-weight:900;color:#fff;text-shadow:0 2px 5px #42687c99}
 .cell.special[data-special="prism"]::before{content:'◇';font-size:clamp(18px,5vw,26px);font-weight:900;color:#fff;text-shadow:0 2px 5px #735e9d99}
 .cell.special[data-special="supernova"]::before{content:'✹';font-size:clamp(19px,5.5vw,28px);font-weight:900;color:#fff;text-shadow:0 2px 6px #9b6a2999;animation:starpulse 1s ease-in-out infinite}
+.cell.power-born{z-index:3;animation:power-born .82s cubic-bezier(.12,.9,.24,1.32) both;box-shadow:0 0 0 3px var(--power-glow,#fff),0 0 32px var(--power-glow,#fff)!important}
+.cell.power-born[data-special="row"],.cell.power-born[data-special="col"]{--power-glow:#c8f4db;animation-name:power-line-born}
+.cell.power-born[data-special="cross"]{--power-glow:#f4dc8f;animation-name:power-cross-born}
+.cell.power-born[data-special="bomb"]{--power-glow:#ffba8d;animation-name:power-bomb-born}
+.cell.power-born[data-special="wave"]{--power-glow:#9cdcf2;animation-name:power-wave-born}
+.cell.power-born[data-special="prism"]{--power-glow:#d4bcff;animation-name:power-prism-born}
+.cell.power-born[data-special="supernova"]{--power-glow:#fff1aa;animation-name:power-supernova-born}
+@keyframes power-born{0%{transform:scale(.25);filter:brightness(2.4)}55%{transform:scale(1.23);filter:brightness(1.55)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes power-line-born{0%{transform:scaleX(.1) scaleY(.45);filter:brightness(2.8)}55%{transform:scaleX(1.36) scaleY(1.16);filter:brightness(1.7)}100%{transform:none}}
+@keyframes power-cross-born{0%{transform:scale(.18) rotate(-100deg);filter:brightness(2.8)}65%{transform:scale(1.3) rotate(20deg);filter:brightness(1.5)}100%{transform:none}}
+@keyframes power-bomb-born{0%{transform:scale(.1);filter:brightness(3)}38%{transform:scale(1.42);filter:brightness(2)}100%{transform:scale(1)}}
+@keyframes power-wave-born{0%{transform:scaleX(.15) scaleY(.6);filter:brightness(3)}55%{transform:scaleX(1.32) scaleY(1.16);filter:brightness(1.7)}100%{transform:none}}
+@keyframes power-prism-born{0%{transform:scale(.15) rotate(0);filter:hue-rotate(0deg) brightness(3)}60%{transform:scale(1.3) rotate(220deg);filter:hue-rotate(180deg) brightness(1.6)}100%{transform:none}}
+@keyframes power-supernova-born{0%{transform:scale(.08) rotate(0);filter:brightness(4)}55%{transform:scale(1.55) rotate(250deg);filter:brightness(2)}100%{transform:scale(1) rotate(360deg)}}
 .cell.frozen.ice-cracked::after{content:'❅';color:#e8fbff;text-shadow:0 1px 5px #2d657899;opacity:1}
 @keyframes starpulse{50%{transform:scale(1.12);opacity:.85}}
 .cell.frozen{background:linear-gradient(180deg,#ebf6fb,#cfdfeb)}
@@ -311,7 +325,7 @@ body{background:radial-gradient(circle at 8% 0%,rgba(246,215,196,.42),transparen
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.3</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.4</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Mapa de níveis"><header class="map-head"><div><div class="kicker">O TEU PERCURSO</div><h2>Escolhe um nível.</h2><p>Os níveis concluídos podem ser repetidos.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar mapa">×</button></header><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
 <script src="./levels.js"></script>
@@ -375,19 +389,19 @@ function missionTitle(){const l=mission();return l.kind==='score'?'Atinge '+l.go
 function makeIce(){ice=Array(COUNT).fill(0);const l=mission();if(l.kind!=='ice')return;const indexes=Array.from({length:COUNT},(_,i)=>i);for(let i=indexes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indexes[i],indexes[j]]=[indexes[j],indexes[i]]}indexes.slice(0,l.amount).forEach(i=>ice[i]=l.layers||1)}
 function showMap(){if(busy)return;const map=document.querySelector('#mapGrid');map.innerHTML='';LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.className='map-level'+(i===level?' current':'');b.disabled=i>unlocked;b.innerHTML=`<span class="number">${String(i+1).padStart(2,'0')}</span><span class="name">${l.name}</span><span class="stars">${stars[i] ? '★'.repeat(stars[i])+'☆'.repeat(3-stars[i]) : '☆☆☆'}</span><span class="status">${i>unlocked?'Bloqueado':i===level?'Em jogo':i<unlocked?'Desbloqueado':'Disponível'}</span>`;b.addEventListener('click',()=>{level=i;store();document.querySelector('#mapOverlay').classList.remove('active');reset()});map.append(b)});document.querySelector('#mapOverlay').classList.add('active')}
 
-function render(pop=[],newCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells),doubleIce=mission().layers===2;for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'')+(doubleIce&&ice[i]===1?' ice-cracked':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);missionCard.classList.toggle('mission-near',done/total>=.8&&done<total);if(done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
+function render(pop=[],newCells=[],powerCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells),born=new Set(powerCells),doubleIce=mission().layers===2;for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(born.has(i)?' power-born':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'')+(doubleIce&&ice[i]===1?' ice-cracked':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);missionCard.classList.toggle('mission-near',done/total>=.8&&done<total);if(done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
 function announce(t){message.textContent=t}
 // Swappy · sintetizador sonoro com ganho global e compressor para evitar distorção.
 let soundCtx=null,masterGain=null,soundCompressor=null,volumeLevel=100;
-function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:.12+Math.pow(volumeLevel/100,1.55)*1.6;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.018)}}
+function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:.2+Math.pow(volumeLevel/100,1.25)*3.8;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.012)}}
 function initAudio(){if(muted)return null;try{
  if(!soundCtx){
   soundCtx=new (window.AudioContext||window.webkitAudioContext)();
   masterGain=soundCtx.createGain();
   soundCompressor=soundCtx.createDynamicsCompressor();
-  soundCompressor.threshold.value=-10;
+  soundCompressor.threshold.value=-6;
   soundCompressor.knee.value=10;
-  soundCompressor.ratio.value=8;
+  soundCompressor.ratio.value=12;
   soundCompressor.attack.value=.003;
   soundCompressor.release.value=.16;
   masterGain.connect(soundCompressor);soundCompressor.connect(soundCtx.destination);
@@ -399,8 +413,8 @@ function tone(freq=440,delay=0,duration=.16,volume=.05,type='sine',sweep=1){
  try{
   const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
   osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*sweep),t+duration);
-  filter.type='lowpass';filter.frequency.value=3000;
-  const peak=Math.min(.28,Math.max(.001,volume*4.5));
+  filter.type='lowpass';filter.frequency.value=6000;
+  const peak=Math.min(.56,Math.max(.001,volume*8));
   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+.016);
   gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   osc.connect(filter);filter.connect(gain);gain.connect(masterGain);osc.start(t);osc.stop(t+duration+.018)
@@ -493,9 +507,13 @@ function comboExtras(a,b){
  const extra=new Set([a,b]);for(const at of [a,b]){const x=at%W,y=Math.floor(at/W);for(let i=0;i<W;i++){extra.add(y*W+i);extra.add(i*W+x)}}
  return [...extra];
 }
+const POWER_NAMES={row:'RAIO HORIZONTAL',col:'RAIO VERTICAL',cross:'CRUZ',bomb:'BOMBA',wave:'ONDA',prism:'PRISMA',supernova:'SUPERNOVA'};
+const POWER_RANK={row:1,col:1,cross:2,bomb:2,wave:3,prism:4,supernova:5};
+function powerStyle(type){return ['prism','supernova'].includes(type)?'violet':['cross','bomb','wave'].includes(type)?'gold':''}
+function strongestPower(types){return [...types].sort((a,b)=>(POWER_RANK[b]||0)-(POWER_RANK[a]||0))[0]}
 function expandedRemoval(seeds,immune=new Set()){
-  const removed=new Set(seeds),activated=new Set(),queue=[...seeds];
-  while(queue.length){const i=queue.shift(),s=specials[i];if(!s||activated.has(i)||immune.has(i))continue;activated.add(i);
+  const removed=new Set(seeds),activated=new Set(),activatedTypes=[],queue=[...seeds];
+  while(queue.length){const i=queue.shift(),s=specials[i];if(!s||activated.has(i)||immune.has(i))continue;activated.add(i);activatedTypes.push(s);
     const x=i%W,y=Math.floor(i/W),extra=[];
     if(s==='row')for(let xx=0;xx<W;xx++)extra.push(y*W+xx);
     else if(s==='col')for(let yy=0;yy<H;yy++)extra.push(yy*W+x);
@@ -506,8 +524,9 @@ function expandedRemoval(seeds,immune=new Set()){
     else if(s==='supernova')extra.push(...Array.from({length:COUNT},(_,n)=>n));
     for(const n of extra)if(!removed.has(n)&&!immune.has(n)){removed.add(n);queue.push(n)}
   }
-  return {removed:[...removed].filter(n=>!immune.has(n)),activated:activated.size};
+  return {removed:[...removed].filter(n=>!immune.has(n)),activated:activated.size,activatedTypes};
 }
+function showPowerCreated(rewards){const type=strongestPower(rewards.values()),cells=[...rewards.keys()];flashBanner(`${POWER_NAMES[type]} CRIADO`,powerStyle(type));announce(`${POWER_NAMES[type]} criado — troca-o com uma peça vizinha para o ativar.`);sparkle(cells,{power:true,double:type==='supernova'});impactRing(cells,type==='prism'?'#cfb3ff':'#f1ce7b');}
 function damageIce(indices){
  const hit=[...new Set(indices.filter(n=>ice[n]>0))],before=Object.fromEntries(hit.map(n=>[n,ice[n]]));let fullyBroken=0,cracked=0;
  for(const n of hit){ice[n]--;if(ice[n]===0){broken++;fullyBroken++}else cracked++}
@@ -559,8 +578,9 @@ async function swap(a,b){
       floatingScore(result.removed,result.removed.length*20*chain+result.activated*60+(first&&doublePower?240:0));
       if(result.activated||chain>1) shakeBoard((first&&doublePower)?2:1);
    }
+   if(result.activatedTypes.length){const type=strongestPower(result.activatedTypes);flashBanner(`${POWER_NAMES[type]} ATIVADO`,powerStyle(type));}
    playEffect((first&&doublePower)?'super':result.activated?'power':'match',chain);if(chain>2)playEffect('streak');
-   await sleep(220);
+   await sleep(result.activated?420:220);
    damageIce(result.removed);
    for(const n of result.removed){
      if(tiles[n]===mission().colour && mission().kind==='collect')collected++;
@@ -569,7 +589,7 @@ async function swap(a,b){
    for(const [n,type] of rewards){specials[n]=type}specialsMade+=rewards.size;
    score+=result.removed.length*20*chain+result.activated*60+(first&&doublePower?240:0);
    if(score>best){best=score;store()}
-   const newer=dropAndFill();render([],newer);if(rewards.size){pulseRewards(rewards.keys());playEffect('reward');}await sleep(270);
+   const newer=dropAndFill(),born=[...rewards.keys()];render([],newer,born);if(rewards.size){showPowerCreated(rewards);pulseRewards(rewards.keys());playEffect('reward');}await sleep(rewards.size?520:270);
    groupList=groups(tiles);first=false;
  }
  announce(doublePower?'✦ Supercombo! Dois poderes combinados!':specialCount?`✦ ${specialCount} especial${specialCount===1?' ativado':'is ativados'}!`:chain>1?`${chain} combinações em cadeia!`:'Boa combinação!'); if(chain>=3)flashBanner(`${chain}x COMBO`,`gold`);
