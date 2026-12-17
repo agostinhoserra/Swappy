@@ -88,7 +88,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.4;ba
 .cell.special{background:linear-gradient(180deg,#fffdf7,#f8f0db);box-shadow:inset 0 0 0 1px #ead7ad,0 10px 18px rgba(228,180,89,.14)}
 .cell.special[data-special="row"]::before,.cell.special[data-special="col"]::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.92),transparent)}
 .cell.special[data-special="col"]::before{background:linear-gradient(180deg,transparent,rgba(255,255,255,.92),transparent)}
-.cell.special[data-special="burst"]::before{content:'✦';font-size:clamp(16px,5vw,24px);animation:starpulse 1.4s ease-in-out infinite}
+.cell.special[data-special="cross"]::before{content:'+';font-size:clamp(20px,6vw,29px);font-weight:900;color:#fff;text-shadow:0 2px 5px #54796199}
+.cell.special[data-special="bomb"]::before{content:'✦';font-size:clamp(16px,5vw,24px);animation:starpulse 1.4s ease-in-out infinite}
+.cell.special[data-special="wave"]::before{content:'≋';font-size:clamp(18px,5vw,25px);font-weight:900;color:#fff;text-shadow:0 2px 5px #42687c99}
+.cell.special[data-special="prism"]::before{content:'◇';font-size:clamp(18px,5vw,26px);font-weight:900;color:#fff;text-shadow:0 2px 5px #735e9d99}
+.cell.special[data-special="supernova"]::before{content:'✹';font-size:clamp(19px,5.5vw,28px);font-weight:900;color:#fff;text-shadow:0 2px 6px #9b6a2999;animation:starpulse 1s ease-in-out infinite}
+.cell.frozen.ice-cracked::after{content:'❅';color:#e8fbff;text-shadow:0 1px 5px #2d657899;opacity:1}
 @keyframes starpulse{50%{transform:scale(1.12);opacity:.85}}
 .cell.frozen{background:linear-gradient(180deg,#ebf6fb,#cfdfeb)}
 .cell.double-ice{background:linear-gradient(180deg,#dcebf3,#bfd2df)}
@@ -306,7 +311,7 @@ body{background:radial-gradient(circle at 8% 0%,rgba(246,215,196,.42),transparen
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = explosão · junta 2 especiais para um superpoder</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.2</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível">✧ Dica</button><button class="pill" id="new">↻ Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 3.3</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Mapa de níveis"><header class="map-head"><div><div class="kicker">O TEU PERCURSO</div><h2>Escolhe um nível.</h2><p>Os níveis concluídos podem ser repetidos.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar mapa">×</button></header><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
 <script src="./levels.js"></script>
@@ -349,13 +354,18 @@ function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 function groups(b){const out=[];for(let y=0;y<H;y++){let start=0;for(let x=1;x<=W;x++){if(x<W&&b[y*W+x]===b[y*W+start])continue;if(x-start>=3&&b[y*W+start]!=null)out.push({axis:'row',cells:Array.from({length:x-start},(_,i)=>y*W+start+i)});start=x}}
 for(let x=0;x<W;x++){let start=0;for(let y=1;y<=H;y++){if(y<H&&b[y*W+x]===b[start*W+x])continue;if(y-start>=3&&b[start*W+x]!=null)out.push({axis:'col',cells:Array.from({length:y-start},(_,i)=>(start+i)*W+x)});start=y}}return out}
 function matches(b){return [...new Set(groups(b).flatMap(g=>g.cells))]}
+function matchClusters(matchGroups){
+ const pending=matchGroups.map(g=>({...g,cells:new Set(g.cells)})),clusters=[];
+ while(pending.length){const first=pending.shift(),cells=new Set(first.cells),members=[first];let merged=true;while(merged){merged=false;for(let i=pending.length-1;i>=0;i--){if([...pending[i].cells].some(n=>cells.has(n))){const next=pending.splice(i,1)[0];next.cells.forEach(n=>cells.add(n));members.push(next);merged=true}}}clusters.push({cells:[...cells],axes:new Set(members.map(g=>g.axis)),longest:Math.max(...members.map(g=>g.cells.size))})}
+ return clusters;
+}
 function possibleMove(b){for(let i=0;i<COUNT;i++){for(const j of [i+1,i+W]){if(j>=COUNT||!isAdj(i,j))continue;[b[i],b[j]]=[b[j],b[i]];const ok=matches(b).length>0;[b[i],b[j]]=[b[j],b[i]];if(ok)return [i,j]}}return null}
 function makeBoard(){let b,attempt=0;do{b=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const options=[0,1,2,3,4].filter(k=>!(x>=2&&b[y*W+x-1]===k&&b[y*W+x-2]===k)&&!(y>=2&&b[(y-1)*W+x]===k&&b[(y-2)*W+x]===k));b.push(options[Math.floor(Math.random()*options.length)])}}while(!possibleMove(b)&&++attempt<200);return b}
 function store(){try{localStorage.setItem(STORAGE,JSON.stringify({level,unlocked,best}));localStorage.setItem(STARS,JSON.stringify(stars))}catch(e){}}
-function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:8,level,score,moves,collected,broken,specialsMade,tiles,specials,ice}))}catch(e){}}
+function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:9,level,score,moves,collected,broken,specialsMade,tiles,specials,ice}))}catch(e){}}
 function restoreGame(){try{
  const s=JSON.parse(localStorage.getItem(SNAPSHOT)||localStorage.getItem('forma-match-v6-current')||'null');
- if(!s||s.version!==8||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<5)||!s.ice.every(v=>Number.isInteger(v)&&v<=2)||!s.specials.every(v=>v===null||['row','col','burst'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
+ if(!s||s.version!==9||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<5)||!s.ice.every(v=>Number.isInteger(v)&&v<=2)||!s.specials.every(v=>v===null||['row','col','cross','bomb','wave','prism','supernova'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
  level=s.level;GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=Math.max(0,s.score);moves=s.moves;collected=Math.max(0,Number(s.collected)||0);broken=Math.max(0,Number(s.broken)||0);specialsMade=Math.max(0,Number(s.specialsMade)||0);tiles=s.tiles;specials=s.specials;ice=s.ice;selected=-1;ended=false;busy=false;render();announce('Partida recuperada. Boa sorte!');return true;
  }catch(e){return false}}
 function mission(){return LEVELS[level]}
@@ -365,7 +375,7 @@ function missionTitle(){const l=mission();return l.kind==='score'?'Atinge '+l.go
 function makeIce(){ice=Array(COUNT).fill(0);const l=mission();if(l.kind!=='ice')return;const indexes=Array.from({length:COUNT},(_,i)=>i);for(let i=indexes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indexes[i],indexes[j]]=[indexes[j],indexes[i]]}indexes.slice(0,l.amount).forEach(i=>ice[i]=l.layers||1)}
 function showMap(){if(busy)return;const map=document.querySelector('#mapGrid');map.innerHTML='';LEVELS.forEach((l,i)=>{const b=document.createElement('button');b.className='map-level'+(i===level?' current':'');b.disabled=i>unlocked;b.innerHTML=`<span class="number">${String(i+1).padStart(2,'0')}</span><span class="name">${l.name}</span><span class="stars">${stars[i] ? '★'.repeat(stars[i])+'☆'.repeat(3-stars[i]) : '☆☆☆'}</span><span class="status">${i>unlocked?'Bloqueado':i===level?'Em jogo':i<unlocked?'Desbloqueado':'Disponível'}</span>`;b.addEventListener('click',()=>{level=i;store();document.querySelector('#mapOverlay').classList.remove('active');reset()});map.append(b)});document.querySelector('#mapOverlay').classList.add('active')}
 
-function render(pop=[],newCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells);for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);missionCard.classList.toggle('mission-near',done/total>=.8&&done<total);if(done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
+function render(pop=[],newCells=[]){document.querySelector('#level').textContent=`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells),doubleIce=mission().layers===2;for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'')+(doubleIce&&ice[i]===1?' ice-cracked':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+specials[i]:''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i]);grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';movesE.classList.toggle('moves-low',moves<=5);missionCard.classList.toggle('mission-near',done/total>=.8&&done<total);if(done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
 function announce(t){message.textContent=t}
 // Swappy · sintetizador sonoro com ganho global e compressor para evitar distorção.
 let soundCtx=null,masterGain=null,soundCompressor=null,volumeLevel=100;
@@ -475,18 +485,12 @@ function celebrateWin(){
 }
 function showEnd(won){ended=true;const last=level===LEVELS.length-1;document.querySelector('#modalSymbol').textContent=won?'✦':'◌';document.querySelector('#modalTitle').textContent=won?(last?'Todos os níveis completos!':'Nível concluído!'):'Fim dos movimentos';document.querySelector('#modalText').textContent=won?`Missão cumprida! ${score.toLocaleString('pt-PT')} pontos e ${moves} movimentos restantes. ${'★'.repeat(stars[level])}${'☆'.repeat(3-stars[level])}`:`Fizeste ${score.toLocaleString('pt-PT')} pontos. Podes tentar novamente.`;document.querySelector('#again').textContent=won&&!last?'Próximo nível':won&&last?'Jogar desde o início':'Tentar novamente';document.querySelector('#close').hidden=true;document.querySelector('#again').dataset.win=won?'1':'0';flashBanner(won?'NÍVEL CONCLUÍDO':'SEM MOVIMENTOS',won?'gold':'');overlay.classList.add('active');if(won)celebrateWin();playEffect(won?'win':'lose')}
 // Resolve uma explosão especial, incluindo efeitos em cadeia (cada peça é acionada uma vez por ronda).
+function randomCells(count){const bag=Array.from({length:COUNT},(_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}return bag.slice(0,count)}
 function comboExtras(a,b){
- const sa=specials[a],sb=specials[b];if(!sa||!sb)return [];
- const extra=new Set([a,b]);
- const add=(x,y)=>{if(x>=0&&x<W&&y>=0&&y<H)extra.add(y*W+x)};
- if(sa==='burst'&&sb==='burst'){
-   for(const at of [a,b]){const x=at%W,y=Math.floor(at/W);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)add(x+dx,y+dy)}
- }else if(sa==='burst'||sb==='burst'){
-   const at=sa==='burst'?a:b,x=at%W,y=Math.floor(at/W);
-   for(let delta=-1;delta<=1;delta++)for(let i=0;i<W;i++){add(i,y+delta);add(x+delta,i)}
- }else{
-   for(const at of [a,b]){const x=at%W,y=Math.floor(at/W);for(let i=0;i<W;i++){add(i,y);add(x,i)}}
- }
+ const pair=[specials[a],specials[b]];if(pair.some(s=>!s))return [];
+ if(pair.some(s=>s==='supernova'||s==='prism'))return Array.from({length:COUNT},(_,i)=>i);
+ if(pair.some(s=>s==='wave'))return randomCells(Math.ceil(COUNT*.5));
+ const extra=new Set([a,b]);for(const at of [a,b]){const x=at%W,y=Math.floor(at/W);for(let i=0;i<W;i++){extra.add(y*W+i);extra.add(i*W+x)}}
  return [...extra];
 }
 function expandedRemoval(seeds,immune=new Set()){
@@ -495,22 +499,34 @@ function expandedRemoval(seeds,immune=new Set()){
     const x=i%W,y=Math.floor(i/W),extra=[];
     if(s==='row')for(let xx=0;xx<W;xx++)extra.push(y*W+xx);
     else if(s==='col')for(let yy=0;yy<H;yy++)extra.push(yy*W+x);
-    else if(s==='burst')for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)extra.push(yy*W+xx);
+    else if(s==='cross'){for(let xx=0;xx<W;xx++)extra.push(y*W+xx);for(let yy=0;yy<H;yy++)extra.push(yy*W+x)}
+    else if(s==='bomb')for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++)extra.push(yy*W+xx);
+    else if(s==='wave')extra.push(...randomCells(Math.ceil(COUNT*.3)));
+    else if(s==='prism'){const colour=tiles[i];for(let n=0;n<COUNT;n++)if(tiles[n]===colour)extra.push(n)}
+    else if(s==='supernova')extra.push(...Array.from({length:COUNT},(_,n)=>n));
     for(const n of extra)if(!removed.has(n)&&!immune.has(n)){removed.add(n);queue.push(n)}
   }
   return {removed:[...removed].filter(n=>!immune.has(n)),activated:activated.size};
 }
+function damageIce(indices){
+ const hit=[...new Set(indices.filter(n=>ice[n]>0))],before=Object.fromEntries(hit.map(n=>[n,ice[n]]));let fullyBroken=0,cracked=0;
+ for(const n of hit){ice[n]--;if(ice[n]===0){broken++;fullyBroken++}else cracked++}
+ if(hit.length){iceShatter(hit,before);iceSound(hit.length)}
+ if(fullyBroken){const [done,total]=missionProgress();flashBanner(`GELO PARTIDO · ${done}/${total}`,'gold')}
+ else if(cracked)flashBanner('GELO RACHADO · MAIS UM IMPACTO');
+ return hit;
+}
 function createRewards(matchGroups,preferred){
-  const survivors=new Map();
-  for(const g of [...matchGroups].sort((a,b)=>b.cells.length-a.cells.length)){
-    if(g.cells.length<4)continue;
-    // Prioriza a célula do último movimento e não substitui especiais já existentes.
-    let at=g.cells.includes(preferred)?preferred:g.cells[Math.floor(g.cells.length/2)];
-    if(specials[at]||survivors.has(at)){at=g.cells.find(n=>!specials[n]&&!survivors.has(n));}
-    if(at===undefined)continue;
-    survivors.set(at,g.cells.length>=5?'burst':g.axis);
-  }
-  return survivors;
+ const survivors=new Map();
+ for(const cluster of matchClusters(matchGroups)){
+  const {cells,axes,longest}=cluster;let type=null;
+  if(longest>=8)type='supernova';else if(longest===7)type='prism';else if(longest===6)type='wave';else if(longest===5)type='cross';else if(axes.size>1&&cells.length>=5)type='bomb';else if(longest===4)type=[...axes][0];
+  if(!type)continue;
+  let at=cells.includes(preferred)?preferred:cells[Math.floor(cells.length/2)];
+  if(specials[at]||survivors.has(at))at=cells.find(n=>!specials[n]&&!survivors.has(n));
+  if(at!==undefined)survivors.set(at,type);
+ }
+ return survivors;
 }
 function dropAndFill(){const newer=[];for(let x=0;x<W;x++){
   const col=[];for(let y=H-1;y>=0;y--){const i=y*W+x;if(tiles[i]!=null)col.push({tile:tiles[i],special:specials[i]})}
@@ -545,11 +561,9 @@ async function swap(a,b){
    }
    playEffect((first&&doublePower)?'super':result.activated?'power':'match',chain);if(chain>2)playEffect('streak');
    await sleep(220);
-   const frozenHits=result.removed.filter(n=>ice[n]>0);const iceBefore=Object.fromEntries(frozenHits.map(n=>[n,ice[n]]));
-   if(frozenHits.length){iceShatter(frozenHits,iceBefore);iceSound(frozenHits.length)}
+   damageIce(result.removed);
    for(const n of result.removed){
      if(tiles[n]===mission().colour && mission().kind==='collect')collected++;
-     if(ice[n]>0){ice[n]--;if(ice[n]===0)broken++}
      tiles[n]=null;specials[n]=null;
    }
    for(const [n,type] of rewards){specials[n]=type}specialsMade+=rewards.size;
