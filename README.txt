@@ -5,4 +5,4 @@ Novidades: logótipo mais descontraído e colorido, gelo com crosta irregular ap
 Abrir index.html no browser para jogar. Para instalação PWA, alojar todos os ficheiros em HTTPS.
 Os dados anteriores só são partilhados ao abrir na mesma origem/endereço base do browser.
 
-Swappy 3.2: áudio substancialmente mais audível, compressor de proteção, duas missões novas de criação de peças especiais, feedback de progresso e níveis separados em levels.js para manutenção simples.
+Swappy 3.3: poderes especiais escaláveis — linha/coluna, cruz, bomba, onda, prisma e supernova — e correção/feedback explícito para gelo, incluindo gelo rachado e gelo totalmente partido.
