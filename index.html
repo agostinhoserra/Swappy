@@ -331,7 +331,6 @@ body,.iconbtn,.pill,button,input{font-family:'Fira Mono',ui-monospace,SFMono-Reg
 .toptools .iconbtn{height:38px;border:0!important;background:transparent!important;box-shadow:none!important}.toptools .mapbtn{min-width:108px;padding:0 12px;color:#354d3e}.toptools #sound{width:38px;border-radius:15px;background:linear-gradient(145deg,#edf8ed,#dbeedd)!important;color:#38694e;box-shadow:inset 0 0 0 1px #c9dfce!important}
 .actions{display:grid;grid-template-columns:1fr 1.05fr 1.22fr;align-items:stretch;gap:3px;padding:4px;border:1px solid rgba(255,255,255,.82);border-radius:19px;background:rgba(250,253,249,.66);box-shadow:0 8px 18px rgba(52,74,60,.07)}
 .actions .pill,.actions .rules-trigger{min-height:38px;margin:0!important;padding:7px 8px!important;border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;font-size:10px!important;color:#587364!important;white-space:nowrap}.actions .pill.hint{background:rgba(238,247,239,.74)!important}.actions .rules-trigger{color:#4d7360!important}.actions .rules-trigger span{border-color:#9ebdac}.actions #new{background:linear-gradient(135deg,#4d7d60,#6c9a7b)!important;color:white!important;box-shadow:0 5px 12px rgba(61,107,78,.18)!important}.actions .pill:hover,.actions .rules-trigger:hover{background:#e1eee3!important;transform:translateY(-1px)}.actions #new:hover{background:linear-gradient(135deg,#3f6e52,#5e8d6e)!important}
-.power-card[data-p='wildcard']{--pc:#8c69cf}.power-card[data-p='wildcard'] .power-icon{font-size:23px}
 @media(max-width:390px){.toptools .mapbtn{min-width:101px;padding:0 9px}.actions .pill,.actions .rules-trigger{font-size:9px!important;padding:7px 5px!important}}
 </style>
 </head>
@@ -351,7 +350,7 @@ const LEVELS=window.SWAPPY_LEVELS;
 if(!Array.isArray(LEVELS)||!LEVELS.length)throw new Error('Não foi possível carregar os níveis.');
 // Manter as chaves FORMA anteriores preserva o progresso em atualizacoes no mesmo dominio.
 const STORAGE='forma-match-v7', SNAPSHOT='forma-match-v7-current', STARS='forma-match-v7-stars';
-let level=0,unlocked=0,GOAL=1000,MAX=20,tiles=[],specials=[],ice=[],collected=0,broken=0,specialsMade=0,powersActivated=0,chainBest=0,powerDrought=0,score=0,moves=20,selected=-1,busy=false,ended=false,muted=false,haptics=true,audio,gesture=null,best=0,stars=Array(LEVELS.length).fill(0),lastMissionValue=0;
+let level=0,unlocked=0,GOAL=1000,MAX=20,tiles=[],specials=[],ice=[],collected=0,broken=0,specialsMade=0,powersActivated=0,chainBest=0,score=0,moves=20,selected=-1,busy=false,ended=false,muted=false,haptics=true,audio,gesture=null,best=0,stars=Array(LEVELS.length).fill(0),lastMissionValue=0;
 try{
  const old=JSON.parse(localStorage.getItem('forma-match-v2')||'{}');
  const saved=JSON.parse(localStorage.getItem(STORAGE)||localStorage.getItem('forma-match-v4')||'null');
@@ -365,7 +364,6 @@ const fxLayer=document.querySelector('#fxLayer'),comboBanner=document.querySelec
 const palette=['#d48678','#d6ae5b','#79a795','#829bc7','#ab98c3'];
 const gradients=[['#f1b0a4','#c86e61'],['#f5da91','#d0a146'],['#9ad0bc','#5f907f'],['#aec4ee','#6f8fc7'],['#d7c8f1','#9a84c0']];
 function shape(k){
- if(k===5)return '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L24 15 37 15 27 23 31 36 20 28 9 36 13 23 3 15 16 15Z" fill="#fff" stroke="#a881df" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#f0c85b"/></svg>';
  const [c1,c2]=gradients[k];
  let s,stroke;
  switch(k){
@@ -381,7 +379,7 @@ function rnd(){return Math.floor(Math.random()*5)}
 function isAdj(a,b){return a>=0&&b>=0&&Math.abs(Math.floor(a/W)-Math.floor(b/W))+Math.abs(a%W-b%W)===1}
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 // Retorna grupos independentes, úteis para criar peças especiais.
-function groups(b){const out=[];const scan=(line,axis)=>{for(let colour=0;colour<5;colour++){let start=0;for(let p=0;p<=line.length;p++){if(p<line.length&&(b[line[p]]===colour||b[line[p]]===5))continue;const cells=line.slice(start,p),real=cells.filter(n=>b[n]===colour).length;if(cells.length>=3&&real>=2)out.push({axis,cells});start=p+1}}};for(let y=0;y<H;y++)scan(Array.from({length:W},(_,x)=>y*W+x),'row');for(let x=0;x<W;x++)scan(Array.from({length:H},(_,y)=>y*W+x),'col');return out}
+function groups(b){const out=[];const scan=(line,axis)=>{for(let colour=0;colour<5;colour++){let start=0;for(let p=0;p<=line.length;p++){if(p<line.length&&b[line[p]]===colour)continue;const cells=line.slice(start,p);if(cells.length>=3)out.push({axis,cells});start=p+1}}};for(let y=0;y<H;y++)scan(Array.from({length:W},(_,x)=>y*W+x),'row');for(let x=0;x<W;x++)scan(Array.from({length:H},(_,y)=>y*W+x),'col');return out}
 function matches(b){return [...new Set(groups(b).flatMap(g=>g.cells))]}
 function matchClusters(matchGroups){
  const pending=matchGroups.map(g=>({...g,cells:new Set(g.cells)})),clusters=[];
@@ -391,11 +389,11 @@ function matchClusters(matchGroups){
 function possibleMove(b){for(let i=0;i<COUNT;i++){for(const j of [i+1,i+W]){if(j>=COUNT||!isAdj(i,j))continue;[b[i],b[j]]=[b[j],b[i]];const ok=matches(b).length>0;[b[i],b[j]]=[b[j],b[i]];if(ok)return [i,j]}}return null}
 function makeBoard(){let b,attempt=0;do{b=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const options=[0,1,2,3,4].filter(k=>!(x>=2&&b[y*W+x-1]===k&&b[y*W+x-2]===k)&&!(y>=2&&b[(y-1)*W+x]===k&&b[(y-2)*W+x]===k));b.push(options[Math.floor(Math.random()*options.length)])}}while(!possibleMove(b)&&++attempt<200);return b}
 function store(){try{localStorage.setItem(STORAGE,JSON.stringify({level,unlocked,best}));localStorage.setItem(STARS,JSON.stringify(stars))}catch(e){}}
-function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:11,level,score,moves,collected,broken,specialsMade,powersActivated,chainBest,powerDrought,tiles,specials,ice}))}catch(e){}}
+function saveSnapshot(){if(busy||ended)return;try{localStorage.setItem(SNAPSHOT,JSON.stringify({version:12,level,score,moves,collected,broken,specialsMade,powersActivated,chainBest,tiles,specials,ice}))}catch(e){}}
 function restoreGame(){try{
  const s=JSON.parse(localStorage.getItem(SNAPSHOT)||localStorage.getItem('forma-match-v6-current')||'null');
- if(!s||s.version!==11||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<6)||!s.ice.every(v=>Number.isInteger(v)&&v<=2)||!s.specials.every(v=>v===null||['row','col','cross','bomb','wave','prism','supernova'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
- level=s.level;GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=Math.max(0,s.score);moves=s.moves;collected=Math.max(0,Number(s.collected)||0);broken=Math.max(0,Number(s.broken)||0);specialsMade=Math.max(0,Number(s.specialsMade)||0);powersActivated=Math.max(0,Number(s.powersActivated)||0);chainBest=Math.max(0,Number(s.chainBest)||0);powerDrought=Math.max(0,Number(s.powerDrought)||0);tiles=s.tiles;specials=s.specials;ice=s.ice;selected=-1;ended=false;busy=false;render();announce('Partida recuperada. Boa sorte!');return true;
+ if(!s||s.version!==12||!Number.isInteger(s.level)||s.level<0||s.level>=LEVELS.length||!Array.isArray(s.tiles)||s.tiles.length!==COUNT||!Array.isArray(s.specials)||s.specials.length!==COUNT||!Array.isArray(s.ice)||s.ice.length!==COUNT||!s.tiles.every(v=>Number.isInteger(v)&&v>=0&&v<5)||!s.ice.every(v=>Number.isInteger(v)&&v<=2)||!s.specials.every(v=>v===null||['row','col','cross','bomb','wave','prism','supernova'].includes(v))||!Number.isFinite(s.score)||!Number.isInteger(s.moves)||s.moves<1||s.moves>LEVELS[s.level].moves||s.level>unlocked)return false;
+ level=s.level;GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=Math.max(0,s.score);moves=s.moves;collected=Math.max(0,Number(s.collected)||0);broken=Math.max(0,Number(s.broken)||0);specialsMade=Math.max(0,Number(s.specialsMade)||0);powersActivated=Math.max(0,Number(s.powersActivated)||0);chainBest=Math.max(0,Number(s.chainBest)||0);tiles=s.tiles;specials=s.specials;ice=s.ice;selected=-1;ended=false;busy=false;render();announce('Partida recuperada. Boa sorte!');return true;
  }catch(e){return false}}
 function mission(){return LEVELS[level]}
 function missionDone(){const l=mission();return l.kind==='score'?score>=l.goal:l.kind==='collect'?collected>=l.amount:l.kind==='ice'?broken>=l.amount:l.kind==='chain'?chainBest>=l.amount:l.kind==='activate'?powersActivated>=l.amount:specialsMade>=l.amount}
@@ -533,7 +531,6 @@ const POWER_RANK={row:1,col:1,cross:2,bomb:2,wave:3,prism:4,supernova:5};
 function powerStyle(type){return ['prism','supernova'].includes(type)?'violet':['cross','bomb','wave'].includes(type)?'gold':''}
 function strongestPower(types){return [...types].sort((a,b)=>(POWER_RANK[b]||0)-(POWER_RANK[a]||0))[0]}
 function evolvePower(type,steps){while(steps-->0)type=POWER_UPGRADE[type]||type;return type}
-function spawnWildcard(){const choices=Array.from({length:COUNT},(_,i)=>i).filter(i=>tiles[i]!==5&&!specials[i]&&!ice[i]);if(!choices.length)return false;const at=choices[Math.floor(Math.random()*choices.length)];tiles[at]=5;flashBanner('CURINGA DESBLOQUEADO','violet');announce('✦ Curinga: junta-o a qualquer forma para criar uma combinação maior.');return true}
 function expandedRemoval(seeds,immune=new Set()){
   const removed=new Set(seeds),activated=new Set(),activatedTypes=[],queue=[...seeds];
   while(queue.length){const i=queue.shift(),s=specials[i];if(!s||activated.has(i)||immune.has(i))continue;activated.add(i);activatedTypes.push(s);
@@ -582,11 +579,11 @@ async function swap(a,b){
  render();await sleep(130);
  let groupList=groups(tiles),trigger=Boolean(specials[a]||specials[b]),doublePower=Boolean(specials[a]&&specials[b]);
  if(!groupList.length&&!trigger){[tiles[a],tiles[b]]=[tiles[b],tiles[a]];[specials[a],specials[b]]=[specials[b],specials[a]];render();const cells=grid.children;cells[a].classList.add('invalid');cells[b].classList.add('invalid');announce('Esta troca não forma uma combinação.');playEffect('invalid');await sleep(220);busy=false;return}
- moves--;if(moves===5){flashBanner('ÚLTIMOS 5 MOVIMENTOS');vibrate(12)}let chain=0,specialCount=0,first=true,createdPower=false;
+ moves--;if(moves===5){flashBanner('ÚLTIMOS 5 MOVIMENTOS');vibrate(12)}let chain=0,specialCount=0,first=true;
  // A verificação de 40 rondas evita bloqueios caso uma sequência extremamente rara seja demasiado longa.
  while((groupList.length||(first&&trigger))&&chain<40){
    chain++;chainBest=Math.max(chainBest,chain);
-   const rewards=createRewards(groupList,first?b:-1);if(rewards.size){createdPower=true;const upgrades=chain>=5?2:chain>=3?1:0;if(upgrades)for(const [at,type] of rewards)rewards.set(at,evolvePower(type,upgrades));}
+   const rewards=createRewards(groupList,first?b:-1);if(rewards.size){const upgrades=chain>=5?2:chain>=3?1:0;if(upgrades)for(const [at,type] of rewards)rewards.set(at,evolvePower(type,upgrades));}
    // As peças especiais usadas no movimento são ativadas mesmo quando a troca não cria 3 iguais.
    const seed=new Set(groupList.flatMap(g=>g.cells));
    if(first&&trigger){if(specials[a])seed.add(a);if(specials[b])seed.add(b);if(doublePower)for(const n of comboExtras(a,b))seed.add(n)}
@@ -618,21 +615,20 @@ async function swap(a,b){
  announce(doublePower?'✦ Supercombo! Dois poderes combinados!':specialCount?`✦ ${specialCount} especial${specialCount===1?' ativado':'is ativados'}!`:chain>1?`${chain} combinações em cadeia!`:'Boa combinação!'); if(chain>=3)flashBanner(`${chain}x COMBO`,`gold`);
  if(missionDone()){stars[level]=Math.max(stars[level],moves>=Math.ceil(MAX*.45)?3:moves>=Math.ceil(MAX*.20)?2:1);unlocked=Math.max(unlocked,Math.min(LEVELS.length-1,level+1));store();try{localStorage.removeItem(SNAPSHOT)}catch(e){}showEnd(true)}else if(moves<=0){try{localStorage.removeItem(SNAPSHOT)}catch(e){}showEnd(false)}
  else if(!possibleMove(tiles)&&!specials.some(Boolean)){tiles=makeBoard();specials=Array(COUNT).fill(null);render();announce('Sem jogadas possíveis — tabuleiro renovado.')}
- if(!ended){powerDrought=createdPower?0:powerDrought+1;if(powerDrought>=4){powerDrought=0;if(spawnWildcard())render();}saveSnapshot()}
+ if(!ended)saveSnapshot()
  busy=false;
 }
 function choose(i){if(busy||ended)return;if(selected<0){selected=i;render();playEffect('pick');return}if(selected===i){selected=-1;render();return}swap(selected,i)}
 grid.addEventListener('pointerdown',e=>{const cell=e.target.closest('.cell');if(!cell)return;gesture={i:Number(cell.dataset.i),x:e.clientX,y:e.clientY,id:e.pointerId}});
 grid.addEventListener('pointerup',e=>{if(!gesture)return;const g=gesture;gesture=null;if(g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.max(Math.abs(dx),Math.abs(dy))>20){const x=g.i%W,y=Math.floor(g.i/W);let nx=x,ny=y;if(Math.abs(dx)>Math.abs(dy))nx+=Math.sign(dx);else ny+=Math.sign(dy);if(nx>=0&&nx<W&&ny>=0&&ny<H)swap(g.i,ny*W+nx);else announce('Arrasta para uma peça vizinha.')}else choose(g.i)});
 grid.addEventListener('pointercancel',()=>gesture=null);grid.addEventListener('contextmenu',e=>e.preventDefault());
-function reset(){GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=0;moves=MAX;collected=0;broken=0;specialsMade=0;powersActivated=0;chainBest=0;powerDrought=0;lastMissionValue=0;selected=-1;busy=false;ended=false;tiles=makeBoard();specials=Array(COUNT).fill(null);makeIce();overlay.classList.remove('active');announce('Boa sorte!');render();saveSnapshot()}
+function reset(){GOAL=LEVELS[level].goal;MAX=LEVELS[level].moves;score=0;moves=MAX;collected=0;broken=0;specialsMade=0;powersActivated=0;chainBest=0;lastMissionValue=0;selected=-1;busy=false;ended=false;tiles=makeBoard();specials=Array(COUNT).fill(null);makeIce();overlay.classList.remove('active');announce('Boa sorte!');render();saveSnapshot()}
 document.querySelector('#new').addEventListener('click',()=>{if(busy)return;reset()});
 document.querySelector('#again').addEventListener('click',()=>{if(document.querySelector('#again').dataset.win==='1'){level=(level+1)%LEVELS.length;store()}reset()});
 document.querySelector('#openMap').addEventListener('click',showMap);
 document.querySelector('#closeMap').addEventListener('click',()=>document.querySelector('#mapOverlay').classList.remove('active'));
 document.querySelector('#mapOverlay').addEventListener('click',e=>{if(e.target.id==='mapOverlay')e.currentTarget.classList.remove('active')});
 const rulesOverlay=document.createElement('div');rulesOverlay.className='maplayer';rulesOverlay.id='rulesOverlay';rulesOverlay.innerHTML=`<section class="rules-panel" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><header class="map-head"><div><div class="kicker">GUIA RÁPIDO</div><h2 id="rulesTitle">Como jogar</h2><p>Cria combinações e usa os poderes no momento certo.</p></div><button class="iconbtn" id="closeRules" aria-label="Fechar regras">×</button></header><div class="rules-intro"><div class="rule-step"><b>3+</b>Combina formas iguais</div><div class="rule-step"><b>4–8</b>Cria um poder</div><div class="rule-step"><b>↔</b>Troca um poder com uma vizinha</div></div><div class="rules-section-title">PODERES ESPECIAIS</div><div class="powers-grid"><article class="power-card" data-p="row"><span class="power-icon">—</span><strong>4 em linha</strong><small>Limpa uma linha horizontal.</small></article><article class="power-card" data-p="col"><span class="power-icon">│</span><strong>4 em coluna</strong><small>Limpa uma coluna vertical.</small></article><article class="power-card" data-p="cross"><span class="power-icon">✚</span><strong>5 em linha</strong><small>Limpa a linha e a coluna.</small></article><article class="power-card" data-p="bomb"><span class="power-icon">✹</span><strong>5 em T ou L</strong><small>Explode uma área 3 × 3.</small></article><article class="power-card" data-p="wave"><span class="power-icon">≋</span><strong>6 em linha</strong><small>Remove cerca de 30% do tabuleiro.</small></article><article class="power-card" data-p="prism"><span class="power-icon">◇</span><strong>7 em linha</strong><small>Remove todas as peças da mesma cor.</small></article><article class="power-card" data-p="supernova"><span class="power-icon">✸</span><strong>8 ou mais</strong><small>Limpa todo o tabuleiro.</small></article></div><p class="rules-tip">Dica: uma cadeia longa melhora o poder criado. Troca dois poderes entre si para um supercombo.</p></section>`;document.body.append(rulesOverlay);
-rulesOverlay.querySelector('.powers-grid').insertAdjacentHTML('beforeend','<article class="power-card" data-p="wildcard"><span class="power-icon">☆</span><strong>Curinga</strong><small>Combina com qualquer forma. Surge após 4 jogadas sem criar poder.</small></article>');
 document.querySelector('#rulesTrigger').addEventListener('click',()=>{if(!busy)rulesOverlay.classList.add('active')});document.querySelector('#closeRules').addEventListener('click',()=>rulesOverlay.classList.remove('active'));rulesOverlay.addEventListener('click',e=>{if(e.target===rulesOverlay)rulesOverlay.classList.remove('active')});
 document.querySelector('#hint').addEventListener('click',()=>{if(busy||ended)return;let pair;const idx=specials.findIndex(Boolean);if(idx>=0){const around=[idx+1,idx-1,idx+W,idx-W];pair=[idx,around.find(n=>n>=0&&n<COUNT&&isAdj(idx,n))]}else pair=possibleMove(tiles);if(!pair||pair[1]===undefined){announce('A reorganizar o tabuleiro.');tiles=makeBoard();specials=Array(COUNT).fill(null);render();return}selected=-1;render();for(const n of pair)grid.children[n].classList.add('hinted');announce('Experimenta trocar as peças destacadas.')});
 document.querySelector('#close').addEventListener('click',()=>overlay.classList.remove('active'));
