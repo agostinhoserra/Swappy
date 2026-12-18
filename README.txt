@@ -5,4 +5,4 @@ Novidades: logótipo mais descontraído e colorido, gelo com crosta irregular ap
 Abrir index.html no browser para jogar. Para instalação PWA, alojar todos os ficheiros em HTTPS.
 Os dados anteriores só são partilhados ao abrir na mesma origem/endereço base do browser.
 
-Swappy 3.5: áudio duplicado novamente com proteção anti-distorção e peças especiais redesenhadas com molduras, halos, símbolos e etiquetas de identificação.
+Swappy 4.0: campanha de 30 níveis mais exigentes, objetivos de cadeia e ativação, curinga para criar combinações grandes, evolução de poderes em cadeia e sons WAV pré-normalizados.
