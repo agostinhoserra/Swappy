@@ -1,13 +1,13 @@
 {
   "id": "./index.html",
-  "name": "Swappy — Jogo de combinações",
+  "name": "Swappy â Jogo de combinaÃ§Ãµes",
   "short_name": "Swappy",
-  "description": "Jogo match-3 minimalista com desafios, peças especiais e níveis progressivos.",
+  "description": "Jogo match-3 minimalista com desafios, peÃ§as especiais e nÃ­veis progressivos.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f5f0",
-  "theme_color": "#f6f5f0",
+  "background_color": "#f8fbf6",
+  "theme_color": "#176a46",
   "orientation": "portrait-primary",
   "icons": [
     {
