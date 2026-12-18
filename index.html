@@ -383,6 +383,17 @@ body{color:var(--ui-text)}.app{width:min(100%,540px);padding-top:max(9px,env(saf
 .cell.special[data-special='prism'] .power-glyph::before,.power-card[data-p='prism'] .power-icon::before{width:13px;height:13px;left:50%;top:50%;border:2px solid #fff;background:transparent;transform:translate(-50%,-50%) rotate(45deg)}
 .cell.special[data-special='supernova'] .power-glyph::before,.power-card[data-p='supernova'] .power-icon::before{width:17px;height:17px;left:50%;top:50%;background:#fff;clip-path:polygon(50% 0,61% 35%,100% 50%,63% 62%,50% 100%,38% 63%,0 50%,36% 37%);transform:translate(-50%,-50%)}
 @media(max-width:390px){.app{padding-left:7px;padding-right:7px;gap:5px}.game{padding:4px!important}.grid{gap:2px!important}.mission{padding:7px 10px!important}.actions .pill,.actions .rules-trigger{font-size:11.5px!important;padding:5px 4px!important}.cell.special .power-glyph{width:27px;height:27px}.bestline,.message{font-size:10.5px!important}}
+
+/* SWAPPY 4.2.2 — estados de interação inequívocos e sem formas deslavadas. */
+.cell.pop{background:color-mix(in srgb,var(--tile-color) 20%,#fbfdf9)!important;border-color:color-mix(in srgb,var(--tile-color) 58%,var(--ui-outline))!important;filter:none!important;animation:tile-clear .24s cubic-bezier(.2,.72,.3,1) both!important}
+.cell.pop svg{opacity:1!important;filter:saturate(1.12) contrast(1.05)!important;animation:shape-clear .24s cubic-bezier(.2,.72,.3,1) both!important}
+@keyframes tile-clear{0%{transform:scale(1)}52%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes shape-clear{0%{transform:scale(1)}48%{transform:scale(1.13)}100%{transform:scale(.9)}}
+.cell.selected{background:color-mix(in srgb,var(--tile-color) 16%,#e4f2e8)!important;border-color:#397957!important;outline:2px solid #397957!important;outline-offset:-2px!important}
+.cell.selected svg{opacity:1!important;filter:saturate(1.08) contrast(1.04)!important;transform:scale(1.04)!important}
+.cell.hinted{background:#e2eee5!important;border-color:#527e65!important;outline:2px solid #527e65!important;outline-offset:-2px!important}
+.cell.hinted svg{opacity:1!important;filter:saturate(1.08) contrast(1.04)!important}
+.cell.special.selected svg,.cell.special.hinted svg,.cell.special.pop svg{opacity:.18!important;transform:scale(.82)!important;filter:none!important}
 </style>
 </head>
 <body><main class="app"><header class="top"><div class="logo" aria-label="Swappy"><span class="logo-s">s</span><span class="logo-w">w</span><span class="logo-a">a</span><span class="logo-p1">p</span><span class="logo-p2">p</span><span class="logo-y">y</span><span class="logo-dot" aria-hidden="true">.</span><span class="logo-spark" aria-hidden="true">✦</span></div><div class="toptools"><button class="iconbtn mapbtn" id="openMap" aria-label="Abrir mapa de níveis"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span>Níveis</button><button class="iconbtn" id="sound" aria-label="Abrir definições de som" aria-haspopup="true" aria-expanded="false" aria-controls="audioPanel" title="Som"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button></div><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Definições de som"><div class="audio-panel-head"><strong>Som do jogo</strong><button type="button" class="audio-close" id="closeAudio" aria-label="Fechar definições de som">×</button></div><div class="volume-row"><label for="volume">Volume</label><output for="volume" id="volumeValue">100%</output></div><input id="volume" aria-label="Volume dos efeitos sonoros" type="range" min="0" max="100" value="100" step="5"><button type="button" class="audio-toggle" id="toggleAudio">Ativar som</button></div></header>
@@ -390,7 +401,7 @@ body{color:var(--ui-text)}.app{width:min(100%,540px);padding-top:max(9px,env(saf
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.2.1</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.2.2</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Modos e níveis"><header class="map-head"><div><div class="kicker">JOGAR</div><h2>Escolhe como jogar.</h2><p>Alterna entre a campanha e uma partida sem limites.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar modos de jogo">×</button></header><button class="map-mode" id="freeMode" type="button"><span class="material-symbols-rounded" aria-hidden="true">all_inclusive</span><span><strong>Modo livre</strong><small>Sem movimentos, missões ou fim de jogo.</small></span></button><div class="map-section-label">CAMPANHA</div><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
 <script src="./levels.js"></script>
@@ -457,50 +468,52 @@ function showMap(){if(busy)return;const map=document.querySelector('#mapGrid'),f
 
 function render(pop=[],newCells=[],powerCells=[]){document.querySelector('#level').textContent=isFreeMode?'MODO / LIVRE':`NÍVEL / ${String(level+1).padStart(2,'0')}`;document.querySelector('#levelnote').textContent=isFreeMode?'Sem desafios':`Nível ${level+1} de ${LEVELS.length}`;document.querySelector('#goal').textContent=GOAL.toLocaleString('pt-PT');document.querySelector('#scoreSuffix').hidden=true;document.querySelector('#best').textContent=best.toLocaleString('pt-PT');grid.innerHTML='';const dying=new Set(pop),appearing=new Set(newCells),born=new Set(powerCells),doubleIce=mission().layers===2;for(let i=0;i<COUNT;i++){const c=document.createElement('button');c.type='button';c.className='cell'+(i===selected?' selected':'')+(dying.has(i)?' pop':'')+(appearing.has(i)?' new':'')+(born.has(i)?' power-born':'')+(specials[i]?' special':'')+(ice[i]?' frozen':'')+(ice[i]>1?' double-ice':'')+(doubleIce&&ice[i]===1?' ice-cracked':'');c.dataset.i=i;if(tiles[i]!=null)c.style.setProperty('--tile-color',palette[tiles[i]]);if(specials[i])c.dataset.special=specials[i];c.setAttribute('aria-label',`Linha ${Math.floor(i/W)+1}, coluna ${i%W+1}, forma ${tiles[i]===null?'vazia':tiles[i]+1}${specials[i]?', especial '+powerName(specials[i]):''}${ice[i]?', gelo com '+ice[i]+' camada(s)':''}`);c.innerHTML=tiles[i]==null?'':shape(tiles[i])+(specials[i]?`<span class="power-glyph material-symbols-rounded" aria-hidden="true">${powerGlyph(specials[i])}</span>`:'');grid.append(c)}scoreE.textContent=score.toLocaleString('pt-PT');movesE.textContent=isFreeMode?'∞':moves;const [done,total]=missionProgress(),missionCard=document.querySelector('.mission');document.querySelector('#missionTitle').textContent=missionTitle();document.querySelector('#missionCount').textContent=isFreeMode?'SEM LIMITES':done.toLocaleString('pt-PT')+' / '+total.toLocaleString('pt-PT');progress.style.width=Math.min(100,done/total*100)+'%';progress.parentElement.hidden=isFreeMode;missionCard.classList.toggle('is-free',isFreeMode);movesE.classList.toggle('moves-low',!isFreeMode&&moves<=5);missionCard.classList.toggle('mission-near',!isFreeMode&&done/total>=.8&&done<total);if(!isFreeMode&&done>lastMissionValue){missionCard.classList.remove('progressed');void missionCard.offsetWidth;missionCard.classList.add('progressed');setTimeout(()=>missionCard.classList.remove('progressed'),450)}lastMissionValue=done}
 function announce(t){message.textContent=t}
-// Swappy · sintetizador sonoro com ganho global e compressor para evitar distorção.
-let soundCtx=null,masterGain=null,soundCompressor=null,volumeLevel=100;
-function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:.4+Math.pow(volumeLevel/100,1.2)*7.6;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.01)}}
+// Swappy · síntese musical suave, com dinâmica controlada e um eco curto e quente.
+let soundCtx=null,masterGain=null,soundCompressor=null,soundDelay=null,soundDelayGain=null,volumeLevel=100;
+function updateGain(){if(masterGain&&soundCtx){const scaled=muted?0:.12+Math.pow(volumeLevel/100,1.25)*.88;masterGain.gain.setTargetAtTime(scaled,soundCtx.currentTime,.025)}}
 function initAudio(){if(muted)return null;try{
  if(!soundCtx){
   soundCtx=new (window.AudioContext||window.webkitAudioContext)();
   masterGain=soundCtx.createGain();
   soundCompressor=soundCtx.createDynamicsCompressor();
-  soundCompressor.threshold.value=-3;
-  soundCompressor.knee.value=8;
-  soundCompressor.ratio.value=10;
-  soundCompressor.attack.value=.003;
-  soundCompressor.release.value=.16;
-  masterGain.connect(soundCompressor);soundCompressor.connect(soundCtx.destination);
+  soundDelay=soundCtx.createDelay(.4);soundDelay.delayTime.value=.105;
+  soundDelayGain=soundCtx.createGain();soundDelayGain.gain.value=.11;
+  soundCompressor.threshold.value=-15;
+  soundCompressor.knee.value=18;
+  soundCompressor.ratio.value=2.4;
+  soundCompressor.attack.value=.012;
+  soundCompressor.release.value=.24;
+  masterGain.connect(soundCompressor);masterGain.connect(soundDelay);soundDelay.connect(soundDelayGain);soundDelayGain.connect(soundCompressor);soundCompressor.connect(soundCtx.destination);
  }
  updateGain();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});return soundCtx
  }catch(_){return null}}
-function tone(freq=440,delay=0,duration=.16,volume=.05,type='sine',sweep=1){
+function tone(freq=440,delay=0,duration=.18,volume=.12,type='sine',sweep=1,cutoff=2600){
  const ctx=initAudio();if(!ctx)return;
  try{
   const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
   osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*sweep),t+duration);
-  filter.type='lowpass';filter.frequency.value=6000;
-  const peak=Math.min(.9,Math.max(.001,volume*16));
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+.016);
+  filter.type='lowpass';filter.frequency.value=cutoff;filter.Q.value=.45;
+  const peak=Math.min(.32,Math.max(.008,volume));
+  const attack=Math.min(.035,duration*.18);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+attack);
+  gain.gain.setValueAtTime(peak,t+Math.max(attack,duration*.34));
   gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   osc.connect(filter);filter.connect(gain);gain.connect(masterGain);osc.start(t);osc.stop(t+duration+.018)
  }catch(_){ }
 }
-const SAMPLE_FILES={pick:'sounds/pick.wav',swap:'sounds/swap.wav',invalid:'sounds/lose.wav',match:'sounds/match.wav',power:'sounds/power.wav',super:'sounds/power.wav',ice:'sounds/ice.wav',win:'sounds/win.wav',lose:'sounds/lose.wav',streak:'sounds/power.wav',reward:'sounds/power.wav'};
-function playSample(kind){const src=SAMPLE_FILES[kind];if(!src||typeof Audio==='undefined')return false;try{const clip=new Audio(src);clip.volume=Math.min(1,Math.max(.05,volumeLevel/100));clip.play().catch(()=>{});return true}catch(_){return false}}
 function vibrate(pattern){if(haptics&&navigator.vibrate)navigator.vibrate(pattern)}
-function playEffect(kind,level=1){if(muted)return;if(playSample(kind))return;
- if(kind==='pick'){tone(540,0,.07,.017,'sine',1.22);tone(810,.035,.075,.008,'sine',.98)}
- else if(kind==='swap'){tone(310,0,.075,.022,'triangle',1.62);tone(575,.06,.105,.017,'sine',1.16);tone(760,.03,.06,.012,'sine',1.09)}
- else if(kind==='invalid'){tone(310,0,.13,.035,'triangle',.7);tone(245,.08,.15,.025,'sine',.72)}
- else if(kind==='match'){const f=Math.min(790,370+(level-1)*68);tone(f,0,.13,.035,'sine',1.19);tone(f*1.25,.055,.18,.027,'triangle',1.08);tone(f*1.5,.105,.21,.012,'sine',1.02);if(level>2)tone(f*1.86,.05,.14,.01,'sine',1.02)}
- else if(kind==='power'){[440,555,660,880].forEach((f,i)=>tone(f,i*.065,.29,.04,i===3?'sine':'triangle',1.03));tone(1320,.08,.16,.01,'sine',1.18)}
- else if(kind==='super'){[330,440,554,660,880,1108].forEach((f,i)=>tone(f,i*.052,.42,.041,i%2?'triangle':'sine',1.10));tone(118,0,.46,.03,'triangle',.58);tone(1320,.12,.28,.01,'sine',1.12)}
- else if(kind==='ice'){tone(1180,0,.11,.013,'triangle',.6);tone(1650,.045,.16,.01,'sine',.78);tone(2080,.072,.13,.008,'triangle',.8);if(level>1)tone(2410,.095,.14,.007,'sine',.74)}
- else if(kind==='win'){[392,494,587,784,988].forEach((f,i)=>tone(f,i*.095,.36,.04,'sine',1.03))}
- else if(kind==='lose'){[392,349,294].forEach((f,i)=>tone(f,i*.13,.28,.036,'sine',.92))}
- else if(kind==='streak'){[660,880,990].forEach((f,i)=>tone(f,i*.07,.15,.016,'sine',1.14))}
- else if(kind==='reward'){[740,930].forEach((f,i)=>tone(f,i*.06,.13,.017,'triangle',1.12))}
+function playEffect(kind,level=1){if(muted)return;
+ if(kind==='pick'){tone(659,0,.09,.075,'sine',1,2200);tone(988,.028,.11,.035,'sine',1,2600)}
+ else if(kind==='swap'){tone(294,0,.13,.09,'sine',1.03,1700);tone(440,.055,.16,.08,'sine',1.02,2100)}
+ else if(kind==='invalid'){tone(247,0,.19,.09,'sine',.96,1400);tone(196,.085,.24,.075,'sine',.94,1250)}
+ else if(kind==='match'){const roots=[392,440,494,523,587],f=roots[Math.min(roots.length-1,Math.max(0,level-1))];tone(f,0,.18,.12,'sine',1,2300);tone(f*1.25,.065,.22,.095,'sine',1,2600);tone(f*1.5,.13,.26,.07,'sine',1,2900)}
+ else if(kind==='power'){[261.63,329.63,392,523.25].forEach((f,i)=>tone(f,i*.075,.34,.105-i*.009,'sine',1,2400));tone(784,.24,.32,.045,'sine',1,2800)}
+ else if(kind==='super'){tone(130.81,0,.54,.11,'sine',1,900);[261.63,392,523.25,659.25,783.99].forEach((f,i)=>tone(f,.035+i*.075,.46,.11-i*.008,'sine',1,2500))}
+ else if(kind==='ice'){tone(880,0,.2,.055,'sine',1.01,2500);tone(1174.66,.07,.25,.045,'sine',1,2900);if(level>1)tone(1318.51,.14,.27,.035,'sine',1,3100)}
+ else if(kind==='win'){[261.63,329.63,392,523.25,659.25].forEach((f,i)=>tone(f,i*.11,.43,.105-i*.007,'sine',1,2600))}
+ else if(kind==='lose'){[329.63,293.66,261.63].forEach((f,i)=>tone(f,i*.14,.31,.085-i*.008,'sine',.99,1700))}
+ else if(kind==='streak'){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.075,.22,.065-i*.007,'sine',1,2800))}
+ else if(kind==='reward'){[659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.06,.21,.06-i*.006,'sine',1,2900))}
 }
 function sparkle(indices,{power=false,double=false,chain=1}={}){
  const colors=double?['#ffe18e','#fff','#cfb3ff']:power?['#ffe18e','#d2fff1','#fff']:['#fff','#d9f3e0','#ffe6ae'];
@@ -701,6 +714,6 @@ volumeInput.addEventListener('change',()=>{if(!muted){initAudio();playEffect('pi
 document.addEventListener('pointerdown',e=>{if(!audioPanel.hidden&&!audioPanel.contains(e.target)&&!soundButton.contains(e.target))setAudioPanel(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setAudioPanel(false)});
 try{muted=localStorage.getItem('forma-sound-on')==='0';haptics=localStorage.getItem('forma-haptics')!=='0';const stored=localStorage.getItem('forma-sound-volume');if(stored!==null)volumeLevel=Math.min(100,Math.max(0,Number(stored)||0))}catch(_){muted=false}
-document.querySelector('.version').textContent='SWAPPY 4.2.1';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
+document.querySelector('.version').textContent='SWAPPY 4.2.2';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
 })();
 </script></body></html>
