@@ -411,6 +411,28 @@ body{color:var(--ui-text)}.app{width:min(100%,540px);padding-top:max(9px,env(saf
 @keyframes power-wave-arrive{0%{transform:translateY(4px) scale(.76)}58%{transform:translateY(-1px) scale(1.07)}100%{transform:none}}
 @keyframes power-prism-arrive{0%{transform:scale(.72) rotate(-30deg)}62%{transform:scale(1.08) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes power-supernova-arrive{0%{transform:scale(.68) rotate(-24deg)}60%{transform:scale(1.1) rotate(7deg)}100%{transform:scale(1) rotate(0)}}
+
+/* SWAPPY 4.2.4 — o emblema do poder ocupa sempre 29 × 29 px e fica centrado na célula. */
+.app .cell.special[data-special] > .power-glyph{
+  position:absolute!important;
+  inset:50% auto auto 50%!important;
+  width:29px!important;
+  height:29px!important;
+  min-width:29px!important;
+  min-height:29px!important;
+  margin:0!important;
+  padding:0!important;
+  flex:none!important;
+  transform:translate(-50%,-50%)!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  border-radius:9px!important;
+  background:var(--power)!important;
+  opacity:1!important;
+  z-index:5!important;
+}
+@media(max-width:390px){.app .cell.special[data-special] > .power-glyph{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}}
 </style>
 </head>
 <body><main class="app"><header class="top"><div class="logo" aria-label="Swappy"><span class="logo-s">s</span><span class="logo-w">w</span><span class="logo-a">a</span><span class="logo-p1">p</span><span class="logo-p2">p</span><span class="logo-y">y</span><span class="logo-dot" aria-hidden="true">.</span><span class="logo-spark" aria-hidden="true">✦</span></div><div class="toptools"><button class="iconbtn mapbtn" id="openMap" aria-label="Abrir mapa de níveis"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span>Níveis</button><button class="iconbtn" id="sound" aria-label="Abrir definições de som" aria-haspopup="true" aria-expanded="false" aria-controls="audioPanel" title="Som"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button></div><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Definições de som"><div class="audio-panel-head"><strong>Som do jogo</strong><button type="button" class="audio-close" id="closeAudio" aria-label="Fechar definições de som">×</button></div><div class="volume-row"><label for="volume">Volume</label><output for="volume" id="volumeValue">100%</output></div><input id="volume" aria-label="Volume dos efeitos sonoros" type="range" min="0" max="100" value="100" step="5"><button type="button" class="audio-toggle" id="toggleAudio">Ativar som</button></div></header>
@@ -418,7 +440,7 @@ body{color:var(--ui-text)}.app{width:min(100%,540px);padding-top:max(9px,env(saf
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.2.3</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.2.4</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Modos e níveis"><header class="map-head"><div><div class="kicker">JOGAR</div><h2>Escolhe como jogar.</h2><p>Alterna entre a campanha e uma partida sem limites.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar modos de jogo">×</button></header><button class="map-mode" id="freeMode" type="button"><span class="material-symbols-rounded" aria-hidden="true">all_inclusive</span><span><strong>Modo livre</strong><small>Sem movimentos, missões ou fim de jogo.</small></span></button><div class="map-section-label">CAMPANHA</div><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
 <script src="./levels.js"></script>
@@ -731,6 +753,6 @@ volumeInput.addEventListener('change',()=>{if(!muted){initAudio();playEffect('pi
 document.addEventListener('pointerdown',e=>{if(!audioPanel.hidden&&!audioPanel.contains(e.target)&&!soundButton.contains(e.target))setAudioPanel(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setAudioPanel(false)});
 try{muted=localStorage.getItem('forma-sound-on')==='0';haptics=localStorage.getItem('forma-haptics')!=='0';const stored=localStorage.getItem('forma-sound-volume');if(stored!==null)volumeLevel=Math.min(100,Math.max(0,Number(stored)||0))}catch(_){muted=false}
-document.querySelector('.version').textContent='SWAPPY 4.2.3';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
+document.querySelector('.version').textContent='SWAPPY 4.2.4';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
 })();
 </script></body></html>
