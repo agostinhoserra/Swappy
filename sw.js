@@ -1,5 +1,5 @@
-const CACHE = 'swappy-appshell-v4.2.5-20261219';
-const APP_SHELL = ['./index.html', './levels.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './sounds/pick.wav', './sounds/swap.wav', './sounds/match.wav', './sounds/power.wav', './sounds/ice.wav', './sounds/win.wav', './sounds/lose.wav'];
+const CACHE = 'swappy-appshell-v4.3.0-20261219';
+const APP_SHELL = ['./index.html', './levels.js', './swappy-4.3.css', './swappy-4.3-menu.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './sounds/pick.wav', './sounds/swap.wav', './sounds/match.wav', './sounds/power.wav', './sounds/ice.wav', './sounds/win.wav', './sounds/lose.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });

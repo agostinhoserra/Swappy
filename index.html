@@ -434,13 +434,14 @@ body{color:var(--ui-text)}.app{width:min(100%,540px);padding-top:max(9px,env(saf
 }
 @media(max-width:390px){.app .cell.special[data-special] > .power-glyph{width:27px!important;height:27px!important;min-width:27px!important;min-height:27px!important}}
 </style>
+<link rel="stylesheet" href="./swappy-4.3.css">
 </head>
 <body><main class="app"><header class="top"><div class="logo" aria-label="Swappy"><span class="logo-s">s</span><span class="logo-w">w</span><span class="logo-a">a</span><span class="logo-p1">p</span><span class="logo-p2">p</span><span class="logo-y">y</span><span class="logo-dot" aria-hidden="true">.</span><span class="logo-spark" aria-hidden="true">✦</span></div><div class="toptools"><button class="iconbtn mapbtn" id="openMap" aria-label="Abrir mapa de níveis"><span class="material-symbols-rounded" aria-hidden="true">grid_view</span>Níveis</button><button class="iconbtn" id="sound" aria-label="Abrir definições de som" aria-haspopup="true" aria-expanded="false" aria-controls="audioPanel" title="Som"><span class="material-symbols-rounded" aria-hidden="true">volume_up</span></button></div><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Definições de som"><div class="audio-panel-head"><strong>Som do jogo</strong><button type="button" class="audio-close" id="closeAudio" aria-label="Fechar definições de som">×</button></div><div class="volume-row"><label for="volume">Volume</label><output for="volume" id="volumeValue">100%</output></div><input id="volume" aria-label="Volume dos efeitos sonoros" type="range" min="0" max="100" value="100" step="5"><button type="button" class="audio-toggle" id="toggleAudio">Ativar som</button></div></header>
 <div class="level-strip"><span class="kicker" id="level">NÍVEL / 01</span><span class="tiny-ornament" aria-hidden="true">● ◇ ▲</span></div>
 <div class="mission" aria-live="polite"><div><div class="mission-label">MISSÃO DO NÍVEL</div><div class="mission-title" id="missionTitle">A carregar…</div></div><div class="mission-counter" id="missionCount">0 / 0</div></div>
 <section class="scoreline" aria-live="polite"><div class="metric"><span>Pontuação</span><strong><span id="score" style="font:inherit;color:inherit;letter-spacing:inherit">0</span><span id="scoreSuffix" style="font-size:14px;color:#999e97;font-weight:500"> / <span id="goal" style="font:inherit">1 000</span></span></strong></div><div class="metric"><span>Movimentos</span><strong id="moves">20</strong></div></section><div class="progress"><div id="progress"></div></div>
 <div class="game"><span class="board-shine" aria-hidden="true"></span><div id="grid" class="grid" role="group" aria-label="Tabuleiro com 8 linhas e 8 colunas"></div></div>
-<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.2.5</div>
+<div class="footer"><p class="how">Arrasta uma forma ou toca em duas vizinhas.</p><div class="actions"><button class="pill hint" id="hint" aria-label="Mostrar uma jogada possível"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Dica</button><button class="rules-trigger" id="rulesTrigger" type="button" aria-label="Ver regras e poderes"><span class="material-symbols-rounded" aria-hidden="true">help</span>Regras</button><button class="pill" id="new"><span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>Reiniciar</button></div></div><div class="special-help"><strong>✦</strong> 4 = linha · 5 = cruz/bomba · 6 = onda · 7 = prisma · 8 = supernova</div><div class="bestline"><span>Recorde: <strong id="best">0</strong></span><span id="levelnote">Nível 1 de 8</span></div><div id="message" class="message" aria-live="polite">Boa sorte!</div><div class="version" aria-label="Versão do jogo">SWAPPY 4.3.0</div>
 </main><div id="fxLayer" class="fx-layer" aria-hidden="true"></div><div id="comboBanner" class="combo-banner" aria-hidden="true"></div><div class="maplayer" id="mapOverlay"><section class="map-panel" role="dialog" aria-modal="true" aria-label="Modos e níveis"><header class="map-head"><div><div class="kicker">JOGAR</div><h2>Escolhe como jogar.</h2><p>Alterna entre a campanha e uma partida sem limites.</p></div><button class="iconbtn" id="closeMap" aria-label="Fechar modos de jogo">×</button></header><button class="map-mode" id="freeMode" type="button"><span class="material-symbols-rounded" aria-hidden="true">all_inclusive</span><span><strong>Modo livre</strong><small>Sem movimentos, missões ou fim de jogo.</small></span></button><div class="map-section-label">CAMPANHA</div><div class="map-grid" id="mapGrid"></div></section></div>
 <div class="overlay" id="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="symbol" id="modalSymbol">✦</div><h2 id="modalTitle">Boa jogada!</h2><p id="modalText"></p><button id="again" class="primary">Continuar</button><button id="close" class="secondary">Continuar</button></section></div>
 <script src="./levels.js"></script>
@@ -516,10 +517,10 @@ function initAudio(){if(muted)return null;try{
   masterGain=soundCtx.createGain();
   soundCompressor=soundCtx.createDynamicsCompressor();
   soundDelay=soundCtx.createDelay(.4);soundDelay.delayTime.value=.105;
-  soundDelayGain=soundCtx.createGain();soundDelayGain.gain.value=.11;
-  soundCompressor.threshold.value=-15;
+  soundDelayGain=soundCtx.createGain();soundDelayGain.gain.value=.09;
+  soundCompressor.threshold.value=-11;
   soundCompressor.knee.value=18;
-  soundCompressor.ratio.value=2.4;
+  soundCompressor.ratio.value=2.1;
   soundCompressor.attack.value=.012;
   soundCompressor.release.value=.24;
   masterGain.connect(soundCompressor);masterGain.connect(soundDelay);soundDelay.connect(soundDelayGain);soundDelayGain.connect(soundCompressor);soundCompressor.connect(soundCtx.destination);
@@ -529,30 +530,40 @@ function initAudio(){if(muted)return null;try{
 function tone(freq=440,delay=0,duration=.18,volume=.12,type='sine',sweep=1,cutoff=2600){
  const ctx=initAudio();if(!ctx)return;
  try{
-  const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-  osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(40,freq*sweep),t+duration);
-  filter.type='lowpass';filter.frequency.value=cutoff;filter.Q.value=.45;
-  const peak=Math.min(.32,Math.max(.008,volume));
-  const attack=Math.min(.035,duration*.18);
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(peak,t+attack);
-  gain.gain.setValueAtTime(peak,t+Math.max(attack,duration*.34));
-  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(masterGain);osc.start(t);osc.stop(t+duration+.018)
+  const t=ctx.currentTime+delay,attack=Math.min(.019,duration*.18);
+  const out=ctx.createGain(),filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=Math.min(cutoff,1950);filter.Q.value=.55;
+  const peak=Math.min(.35,Math.max(.006,volume));
+  out.gain.setValueAtTime(.0001,t);
+  out.gain.exponentialRampToValueAtTime(peak,t+attack);
+  out.gain.exponentialRampToValueAtTime(Math.max(.004,peak*.62),t+duration*.30);
+  out.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  filter.connect(out);out.connect(masterGain);
+  // Fundamental redonda e um harmónico discreto para um timbre tipo sino de madeira.
+  for(const [wave,ratio,level] of [['sine',1,1],['triangle',2,.16]]){
+    const osc=ctx.createOscillator(),mix=ctx.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(Math.max(60,freq*ratio),t);
+    mix.gain.value=level;osc.connect(mix);mix.connect(filter);
+    osc.start(t);osc.stop(t+duration+.025);
+  }
  }catch(_){ }
 }
 function vibrate(pattern){if(haptics&&navigator.vibrate)navigator.vibrate(pattern)}
 function playEffect(kind,level=1){if(muted)return;
- if(kind==='pick'){tone(659,0,.09,.075,'sine',1,2200);tone(988,.028,.11,.035,'sine',1,2600)}
- else if(kind==='swap'){tone(294,0,.13,.09,'sine',1.03,1700);tone(440,.055,.16,.08,'sine',1.02,2100)}
- else if(kind==='invalid'){tone(247,0,.19,.09,'sine',.96,1400);tone(196,.085,.24,.075,'sine',.94,1250)}
- else if(kind==='match'){const roots=[392,440,494,523,587],f=roots[Math.min(roots.length-1,Math.max(0,level-1))];tone(f,0,.18,.12,'sine',1,2300);tone(f*1.25,.065,.22,.095,'sine',1,2600);tone(f*1.5,.13,.26,.07,'sine',1,2900)}
- else if(kind==='power'){[261.63,329.63,392,523.25].forEach((f,i)=>tone(f,i*.075,.34,.105-i*.009,'sine',1,2400));tone(784,.24,.32,.045,'sine',1,2800)}
- else if(kind==='super'){tone(130.81,0,.54,.11,'sine',1,900);[261.63,392,523.25,659.25,783.99].forEach((f,i)=>tone(f,.035+i*.075,.46,.11-i*.008,'sine',1,2500))}
- else if(kind==='ice'){tone(880,0,.2,.055,'sine',1.01,2500);tone(1174.66,.07,.25,.045,'sine',1,2900);if(level>1)tone(1318.51,.14,.27,.035,'sine',1,3100)}
- else if(kind==='win'){[261.63,329.63,392,523.25,659.25].forEach((f,i)=>tone(f,i*.11,.43,.105-i*.007,'sine',1,2600))}
- else if(kind==='lose'){[329.63,293.66,261.63].forEach((f,i)=>tone(f,i*.14,.31,.085-i*.008,'sine',.99,1700))}
- else if(kind==='streak'){[523.25,659.25,783.99].forEach((f,i)=>tone(f,i*.075,.22,.065-i*.007,'sine',1,2800))}
- else if(kind==='reward'){[659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.06,.21,.06-i*.006,'sine',1,2900))}
+ // Escala pentatónica maior: melodias consonantes e mais quentes que o áudio anterior.
+ const notes=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25];
+ const note=(n,d=0,t=.23,v=.2)=>tone(notes[Math.min(7,Math.max(0,n))],d,t,v,'sine',1,1900);
+ if(kind==='pick'){note(2,0,.16,.17);note(3,.055,.17,.10)}
+ else if(kind==='swap'){note(1,0,.18,.18);note(2,.065,.20,.16)}
+ else if(kind==='invalid'){note(2,0,.22,.14);note(1,.11,.25,.13)}
+ else if(kind==='match'){const start=Math.min(4,Math.max(0,level-1));note(start,.00,.25,.24);note(start+2,.095,.28,.18)}
+ else if(kind==='power'){[0,2,3,5].forEach((n,i)=>note(n,i*.084,.31,.21-i*.016))}
+ else if(kind==='super'){[0,2,3,5,7].forEach((n,i)=>note(n,i*.095,.39,.25-i*.014))}
+ else if(kind==='ice'){note(3,0,.22,.19);note(5,.075,.27,.15);if(level>1)note(6,.145,.27,.10)}
+ else if(kind==='win'){[0,2,3,5,7].forEach((n,i)=>note(n,i*.12,.37,.22-i*.01))}
+ else if(kind==='lose'){[3,2,1].forEach((n,i)=>note(n,i*.15,.35,.15-i*.015))}
+ else if(kind==='streak'){[3,5,7].forEach((n,i)=>note(n,i*.08,.22,.10-i*.01))}
+ else if(kind==='reward'){[2,3,5].forEach((n,i)=>note(n,i*.095,.28,.18-i*.015))}
 }
 function sparkle(indices,{power=false,double=false,chain=1}={}){
  const colors=double?['#ffe18e','#fff','#cfb3ff']:power?['#ffe18e','#d2fff1','#fff']:['#fff','#d9f3e0','#ffe6ae'];
@@ -753,6 +764,6 @@ volumeInput.addEventListener('change',()=>{if(!muted){initAudio();playEffect('pi
 document.addEventListener('pointerdown',e=>{if(!audioPanel.hidden&&!audioPanel.contains(e.target)&&!soundButton.contains(e.target))setAudioPanel(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setAudioPanel(false)});
 try{muted=localStorage.getItem('forma-sound-on')==='0';haptics=localStorage.getItem('forma-haptics')!=='0';const stored=localStorage.getItem('forma-sound-volume');if(stored!==null)volumeLevel=Math.min(100,Math.max(0,Number(stored)||0))}catch(_){muted=false}
-document.querySelector('.version').textContent='SWAPPY 4.2.5';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
+document.querySelector('.version').textContent='SWAPPY 4.3.0';updateAudioUI();if(!restoreGame())reset();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveSnapshot()});if('serviceWorker'in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(err=>console.warn('Offline indisponível:',err)));}
 })();
-</script></body></html>
+</script><script src="./swappy-4.3-menu.js"></script></body></html>
